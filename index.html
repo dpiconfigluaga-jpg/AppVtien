@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VAN TIEN APP</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box;font-family:"Poppins",sans-serif;}
+  html,body{height:100%;background:#000;color:#fff;overflow:hidden;}
+  /* Video Background */
+  #bgVideo{position:fixed;top:0;left:0;width:100%;height:100%;object-fit:cover;z-index:-3;filter:brightness(65%) blur(2px);}
+  .overlay{position:fixed;inset:0;background:rgba(0,0,0,0.35);backdrop-filter:blur(3px);z-index:-2;}
+  /* Loading */
+  #loading{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#000;z-index:9999;}
+  .loader{width:50px;height:50px;border-radius:50%;border:5px solid rgba(255,255,255,.12);border-top-color:#00e3c4;animation:spin .9s linear infinite;}
+  @keyframes spin{to{transform:rotate(360deg);}}
+  /* Logo */
+  .logo{position:fixed;top:20px;left:50%;transform:translateX(-50%);text-align:center;z-index:20;}
+  .logo img{width:100px;height:100px;border-radius:14px;animation:pulse 2s infinite;}
+  @keyframes pulse{0%{transform:scale(1);}50%{transform:scale(1.08);}100%{transform:scale(1);}}
+  /* Start button */
+  #startBtn{position:fixed;top:150px;left:50%;transform:translateX(-50%);padding:12px 25px;background:rgba(255,255,255,.2);border:1px solid #fff;border-radius:12px;cursor:pointer;z-index:30;}
+  /* Login */
+  #loginBox{display:none;position:fixed;top:250px;left:50%;transform:translateX(-50%);background:rgba(255,255,255,.1);padding:20px;border-radius:15px;text-align:center;backdrop-filter:blur(8px);z-index:40;}
+  #loginBox input{padding:12px;width:200px;border-radius:10px;border:none;outline:none;margin-bottom:10px;text-align:center;background:rgba(255,255,255,.2);color:#fff;}
+  #loginBox button{padding:10px 18px;border-radius:10px;border:none;background:#00d2c6;color:#fff;cursor:pointer;}
+  /* Menu */
+  #menuPanel{position:fixed;top:0;left:-320px;width:280px;height:100%;background:rgba(0,0,0,.6);backdrop-filter:blur(12px);padding:20px;transition:left .3s;z-index:50;border-right:1px solid rgba(255,255,255,.05);}
+  .menuBtn{position:fixed;top:25px;left:20px;width:50px;height:50px;border-radius:50%;background:rgba(255,255,255,.1);display:flex;align-items:center;justify-content:center;cursor:pointer;z-index:60;}
+  /* Toggle items */
+  .toggle-item{display:flex;justify-content:space-between;align-items:center;padding:12px 10px;margin-bottom:10px;border-radius:10px;background:rgba(255,255,255,.05);}
+  .switch{position:relative;width:50px;height:26px;}
+  .switch input{display:none;}
+  .track{position:absolute;inset:0;background:#374151;border-radius:26px;transition:.3s;}
+  .thumb{position:absolute;left:2px;top:2px;width:22px;height:22px;background:#fff;border-radius:50%;transition:.3s;}
+  input:checked + .track{background:linear-gradient(90deg,#00e3c4,#00a9ff);}
+  input:checked + .track .thumb{transform:translateX(24px);}
+  .btn{padding:10px 14px;border-radius:10px;background:rgba(255,255,255,.1);border:none;color:#fff;margin-top:8px;cursor:pointer;}
+  .btn.primary{background:linear-gradient(90deg,#00e3c4,#00a9ff);color:#022;}
+  #status{position:fixed;bottom:20px;left:20px;padding:10px 12px;background:rgba(0,0,0,.5);border-radius:10px;z-index:70;}
+  .toast{position:fixed;bottom:20px;right:20px;padding:12px 16px;background:rgba(0,0,0,.7);border-radius:10px;color:#fff;opacity:0;transform:translateY(10px);transition:all .25s;z-index:100;}
+  .toast.show{opacity:1;transform:translateY(0);}
+</style>
+</head>
+<body>
+
+<video id="bgVideo" autoplay loop muted playsinline><source src="bg.mp4" type="video/mp4"></video>
+<div class="overlay"></div>
+
+<div class="logo"><img src="logo.png" /></div>
+<div id="startBtn">▶ Start App</div>
+
+<!-- Login Box -->
+<div id="loginBox">
+  <h3>🔐 Nhập KEY VIP</h3>
+  <input id="keyInput" type="password" placeholder="Nhập key...">
+  <br>
+  <button onclick="login()">Đăng Nhập</button>
+</div>
+
+<!-- Menu Button -->
+<div class="menuBtn" onclick="toggleMenu()">≡</div>
+
+<!-- Menu Panel -->
+<div id="menuPanel">
+  <h3>⚙️ Tweak Options</h3>
+
+  <div class="toggle-item">Ghim Tâm
+    <label class="switch"><input type="checkbox" id="ghimTam"><span class="track"><span class="thumb"></span></span></label>
+  </div>
+  <div class="toggle-item">Bám Đầu
+    <label class="switch"><input type="checkbox" id="bamDau"><span class="track"><span class="thumb"></span></span></label>
+  </div>
+  <div class="toggle-item">Tối Ưu
+    <label class="switch"><input type="checkbox" id="toiUu"><span class="track"><span class="thumb"></span></span></label>
+  </div>
+  <div class="toggle-item">Nhẹ Tâm
+    <label class="switch"><input type="checkbox" id="nheTam"><span class="track"><span class="thumb"></span></span></label>
+  </div>
+  <div class="toggle-item">Lock Cao
+    <label class="switch"><input type="checkbox" id="lockCao"><span class="track"><span class="thumb"></span></span></label>
+  </div>
+  <div class="toggle-item">Mượt Máy
+    <label class="switch"><input type="checkbox" id="muotMay"><span class="track"><span class="thumb"></span></span></label>
+  </div>
+
+  <h4>Chọn Free Fire</h4>
+  <button class="btn" id="ffThuongBtn">FF Thường</button>
+  <button class="btn" id="ffMaxBtn">FF Max</button>
+</div>
+
+<div id="status">Trạng thái: Chưa đăng nhập</div>
+<div id="toast" class="toast"></div>
+
+<audio id="bgMusic" src="music.mp3" loop></audio>
+
+<script>
+const KEY = "VanTien-App-30/11/2025";
+const startBtn = document.getElementById('startBtn');
+const loginBox = document.getElementById('loginBox');
+const menuPanel = document.getElementById('menuPanel');
+const status = document.getElementById('status');
+const toast = document.getElementById('toast');
+const bgMusic = document.getElementById('bgMusic');
+
+startBtn.addEventListener('click', ()=>{
+  startBtn.style.display='none';
+  loginBox.style.display='block';
+  try{ bgMusic.play(); } catch(e){}
+});
+
+function login(){
+  const val = document.getElementById('keyInput').value;
+  if(val===KEY){
+    loginBox.style.display='none';
+    menuPanel.style.left='0px';
+    showToast("✅ Đăng nhập thành công!");
+    status.textContent="Trạng thái: Đã đăng nhập";
+  }else{
+    alert("❌ Key sai!");
+  }
+}
+
+function toggleMenu(){
+  menuPanel.style.left = menuPanel.style.left==='0px' ? '-320px' : '0px';
+}
+
+function showToast(msg,d=2000){
+  toast.textContent=msg;
+  toast.classList.add('show');
+  setTimeout(()=>{toast.classList.remove('show');},d);
+}
+
+/* Toggle logic */
+const toggles = ['ghimTam','bamDau','toiUu','nheTam','lockCao','muotMay'];
+toggles.forEach(id=>{
+  document.getElementById(id).addEventListener('change', e=>{
+    showToast((e.target.checked?'Bật ':'Tắt ')+id);
+  });
+});
+
+/* FF Buttons */
+const ffThuongBtn = document.getElementById('ffThuongBtn');
+const ffMaxBtn = document.getElementById('ffMaxBtn');
+ffThuongBtn.addEventListener('click', ()=>{showToast('Đã chọn FF Thường');});
+ffMaxBtn.addEventListener('click', ()=>{showToast('Đã chọn FF Max');});
+</script>
+
+</body>
+</html>
